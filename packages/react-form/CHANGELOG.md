@@ -1,5 +1,16 @@
 # @tanstack/react-form
 
+## 2.0.0-alpha.5
+
+### Minor Changes
+
+- [#2555](https://github.com/TanStack/form/pull/2555) [`f11becb`](https://github.com/TanStack/form/commit/f11becb95eca7671de273f377877a7c97dfb531b) - Feat: Allow per-form `fieldComponents` options
+
+### Patch Changes
+
+- Updated dependencies [[`f11becb`](https://github.com/TanStack/form/commit/f11becb95eca7671de273f377877a7c97dfb531b), [`0dbbb6a`](https://github.com/TanStack/form/commit/0dbbb6a4485b57600e83fdbd3493cf0a96bb2f42)]:
+  - @tanstack/form-core@2.0.0-alpha.5
+
 ## 2.0.0-alpha.4
 
 ### Minor Changes
