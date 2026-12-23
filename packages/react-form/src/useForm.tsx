@@ -153,20 +153,24 @@ export type ReactFormExtendedApi<
     TSubmitMeta
   >
 
+function isPlainObject(value: unknown): value is Record<PropertyKey, unknown> {
+  if (typeof value !== 'object' || value === null) return false
+  const prototype = Object.getPrototypeOf(value)
+  // `null` for `Object.create(null)`, `Object.prototype` in this realm, or the
+  // `Object.prototype` of another realm (whose own prototype is `null`).
+  return (
+    prototype === null ||
+    prototype === Object.prototype ||
+    Object.getPrototypeOf(prototype) === null
+  )
+}
+
 function compareSelection(a: unknown, b: unknown) {
   if (Object.is(a, b)) return true
   if (Array.isArray(a)) {
     return Array.isArray(b) && a.length === b.length && shallow(a, b)
   }
-  return (
-    typeof a === 'object' &&
-    a !== null &&
-    typeof b === 'object' &&
-    b !== null &&
-    Object.getPrototypeOf(a) === Object.prototype &&
-    Object.getPrototypeOf(b) === Object.prototype &&
-    shallow(a, b)
-  )
+  return isPlainObject(a) && isPlainObject(b) && shallow(a, b)
 }
 
 function LocalSubscribe({

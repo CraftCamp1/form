@@ -1155,6 +1155,85 @@ describe('useForm', () => {
     expect(objectRender).toHaveBeenCalledWith({ name: 'Sam' })
   })
 
+  it('handles identity, non-plain object, symbol-keyed, and null-prototype selections', async () => {
+    const identityRender = vi.fn()
+    const nonPlainRender = vi.fn()
+    const symbolRender = vi.fn()
+    const nullProtoRender = vi.fn()
+    const symbolKey = Symbol('name')
+
+    class Box {
+      constructor(public name: string) {}
+    }
+
+    function Comp() {
+      const form = useForm({ defaultValues: { name: '', age: 0 } })
+      return (
+        <>
+          <button type="button" onClick={() => form.setFieldValue('age', 1)}>
+            Age
+          </button>
+          <button
+            type="button"
+            onClick={() => form.setFieldValue('name', 'Sam')}
+          >
+            Name
+          </button>
+          <form.Subscribe selector={(state) => state}>
+            {(value) => {
+              identityRender(value.values.age)
+              return null
+            }}
+          </form.Subscribe>
+          <form.Subscribe selector={(state) => new Box(state.values.name)}>
+            {(value) => {
+              nonPlainRender(value.name)
+              return null
+            }}
+          </form.Subscribe>
+          <form.Subscribe
+            selector={(state) => ({ [symbolKey]: state.values.name })}
+          >
+            {(value) => {
+              symbolRender(value[symbolKey])
+              return null
+            }}
+          </form.Subscribe>
+          <form.Subscribe
+            selector={(state) =>
+              Object.assign(Object.create(null), {
+                name: state.values.name,
+              })
+            }
+          >
+            {(value) => {
+              nullProtoRender(value.name)
+              return null
+            }}
+          </form.Subscribe>
+        </>
+      )
+    }
+
+    const screen = await render(<Comp />)
+    identityRender.mockClear()
+    nonPlainRender.mockClear()
+    symbolRender.mockClear()
+    nullProtoRender.mockClear()
+
+    // The identity selection and a new non-plain object always rerender; the
+    // symbol-keyed and null-prototype plain objects are shallowly compared.
+    await screen.getByText('Age').click()
+    expect(identityRender).toHaveBeenCalledWith(1)
+    expect(nonPlainRender).toHaveBeenCalledWith('')
+    expect(symbolRender).not.toHaveBeenCalled()
+    expect(nullProtoRender).not.toHaveBeenCalled()
+
+    await screen.getByText('Name').click()
+    expect(symbolRender).toHaveBeenCalledWith('Sam')
+    expect(nullProtoRender).toHaveBeenCalledWith('Sam')
+  })
+
   it('should render Subscribe without selector (default identity)', async () => {
     function Comp() {
       const form = useForm({
